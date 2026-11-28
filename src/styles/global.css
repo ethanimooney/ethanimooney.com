@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans:
+    "Inter", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
+    "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --color-green: #549f93;
+  --color-blue: #438ff7;
+  --color-orange: #ff7759;
+  --color-white: #ffffff;
+  --color-slate: #435058;
+  --color-lightGray: #ebebeb;
+  --color-mainText: #0b0c0b;
+}

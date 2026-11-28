@@ -1,8 +1,7 @@
 {
-  "rewrites": [{ "source": "/:path*", "destination": "/index.html" }],
   "headers": [
     {
-      "source": "/assets/(.*)",
+      "source": "/_astro/(.*)",
       "headers": [
         {
           "key": "Cache-Control",
