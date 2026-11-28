@@ -1,9 +1,4 @@
-<script setup>
-  import Home from "./views/Home.vue";
-  import { useRouter } from "vue-router";
-
-  const router = useRouter();
-</script>
+<script setup></script>
 
 <template>
   <div class="mx-auto my-6 max-w-xs sm:max-w-sm md:max-w-lg">
