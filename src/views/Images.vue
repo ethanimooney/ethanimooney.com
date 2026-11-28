@@ -1,28 +1,31 @@
 <script setup>
-  const images = [];
-  for (let i = 1; i <= 8; i++) {
-    images.push({
-      src: new URL(`../assets/images/${i}.webp`, import.meta.url).href,
-      alt: `Image ${i}`,
-    });
-  }
+  const imageModules = import.meta.glob("../assets/images/*.webp", {
+    eager: true,
+    import: "default",
+  });
+
+  const images = Object.entries(imageModules)
+    .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))
+    .map(([, src], index) => ({
+      src,
+      alt: `Photography ${index + 1}`,
+    }));
 </script>
 <template>
-  <div class="text-[20pt]/8 tracking-[.03em]">
+  <nav aria-label="Breadcrumb" class="mb-4 text-[20pt]/8 tracking-[.03em]">
     <RouterLink to="/" class="font-bold text-mainText hover:text-orange"
       >home</RouterLink
     >
-    <span class="font-bold text-orange"> > </span>
+    <span class="font-bold text-orange" aria-hidden="true"> &gt; </span>
 
-    <span class="font-bold text-blue">photography</span>
-  </div>
-  <div class="h-[1rem]"></div>
+    <span class="font-bold text-blue" aria-current="page">photography</span>
+  </nav>
 
   <div class="grow">
     <div class="flex flex-col gap-4">
       <div
-        v-for="(image, index) in images"
-        :key="index"
+        v-for="image in images"
+        :key="image.src"
         class="flex items-center justify-center">
         <img
           :src="image.src"
