@@ -1,0 +1,45 @@
+---
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import Layout from "../layouts/Layout.astro";
+
+const imageModules = import.meta.glob<{ default: ImageMetadata }>(
+  "../assets/images/*.{webp,jpg,jpeg,png}",
+  { eager: true },
+);
+
+const images = Object.entries(imageModules)
+  .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))
+  .map(([, mod], index) => ({
+    src: mod.default,
+    alt: `Photography ${index + 1}`,
+  }));
+---
+
+<Layout title="ethan mooney — photography">
+  <nav aria-label="Breadcrumb" class="mb-4 text-[20pt]/8 tracking-[.03em]">
+    <a href="/" class="font-bold text-mainText hover:text-orange">home</a>
+    <span class="font-bold text-orange" aria-hidden="true"> &gt; </span>
+    <span class="font-bold text-blue" aria-current="page">photography</span>
+  </nav>
+
+  <div class="grow">
+    <div class="flex flex-col gap-4">
+      {
+        images.map((image, index) => (
+          <div class="flex items-center justify-center">
+            <Image
+              src={image.src}
+              alt={image.alt}
+              widths={[640, 1024, 1600]}
+              sizes="(max-width: 640px) 320px, (max-width: 768px) 384px, 512px"
+              loading={index === 0 ? "eager" : "lazy"}
+              decoding="async"
+              class="h-auto max-w-full rounded-sm shadow-sm"
+            />
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</Layout>

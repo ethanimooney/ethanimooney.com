@@ -1,27 +1,31 @@
-<script setup>
-  const socialLinks = [
-    {
-      label: "instagram",
-      href: "https://www.instagram.com/ethanimooney",
-      starClass: "text-orange",
-      linkClass: "text-orange hover:text-blue",
-    },
-    {
-      label: "linkedin",
-      href: "https://www.linkedin.com/in/ethanimooney",
-      starClass: "text-blue",
-      linkClass: "text-blue hover:text-mainText",
-    },
-    {
-      label: "github",
-      href: "https://www.github.com/ethanimooney",
-      starClass: "",
-      linkClass: "hover:text-orange",
-    },
-  ];
-</script>
-<template>
-  <!-- Main Content -->
+---
+import { Image } from "astro:assets";
+import Layout from "../layouts/Layout.astro";
+import heroPhoto from "../assets/images/2.webp";
+
+const socialLinks = [
+  {
+    label: "instagram",
+    href: "https://www.instagram.com/ethanimooney",
+    starClass: "text-orange",
+    linkClass: "text-orange hover:text-blue",
+  },
+  {
+    label: "linkedin",
+    href: "https://www.linkedin.com/in/ethanimooney",
+    starClass: "text-blue",
+    linkClass: "text-blue hover:text-mainText",
+  },
+  {
+    label: "github",
+    href: "https://www.github.com/ethanimooney",
+    starClass: "",
+    linkClass: "hover:text-orange",
+  },
+];
+---
+
+<Layout>
   <div class="basis-full">
     <section class="mb-12 flex flex-col tracking-[.05em]">
       <span
@@ -51,24 +55,25 @@
       </p>
       <nav aria-label="Social links">
         <ul class="flex flex-row flex-wrap gap-4 sm:flex-nowrap">
-          <li
-            v-for="link in socialLinks"
-            :key="link.label"
-            class="inline-block text-[16pt] font-bold">
-            <span
-              class="align-sub text-[25pt]"
-              :class="link.starClass"
-              aria-hidden="true"
-              >*</span
-            >
-            <a
-              :href="link.href"
-              rel="noopener noreferrer"
-              class="italic"
-              :class="link.linkClass"
-              >{{ link.label }}</a
-            >
-          </li>
+          {
+            socialLinks.map((link) => (
+              <li class="inline-block text-[16pt] font-bold">
+                <span
+                  class:list={["align-sub text-[25pt]", link.starClass]}
+                  aria-hidden="true"
+                >
+                  *
+                </span>
+                <a
+                  href={link.href}
+                  rel="noopener noreferrer"
+                  class:list={["italic", link.linkClass]}
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))
+          }
         </ul>
       </nav>
     </section>
@@ -85,14 +90,19 @@
   </div>
 
   <div class="basis-full">
-    <img
-      class="h-60 w-full rounded-xl object-cover"
-      src="../assets/images/2.webp"
+    <Image
+      src={heroPhoto}
       alt="Featured photography"
-      decoding="async" />
+      widths={[640, 1024, 1600]}
+      sizes="(max-width: 640px) 320px, (max-width: 768px) 384px, 512px"
+      loading="eager"
+      decoding="async"
+      class="h-60 w-full rounded-xl object-cover"
+    />
     <div
-      class="text-right text-[16pt] font-semibold italic text-blue hover:text-mainText">
-      <RouterLink to="/images">see more</RouterLink>
+      class="text-right text-[16pt] font-semibold italic text-blue hover:text-mainText"
+    >
+      <a href="/images">see more</a>
     </div>
   </div>
-</template>
+</Layout>
