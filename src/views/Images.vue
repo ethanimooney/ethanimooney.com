@@ -2,7 +2,7 @@
   const images = [];
   for (let i = 1; i <= 8; i++) {
     images.push({
-      src: new URL(`../assets/images/${i}.jpg`, import.meta.url).href,
+      src: new URL(`../assets/images/${i}.webp`, import.meta.url).href,
       alt: `Image ${i}`,
     });
   }
@@ -27,6 +27,8 @@
         <img
           :src="image.src"
           :alt="image.alt"
+          loading="lazy"
+          decoding="async"
           class="h-auto max-w-full rounded shadow" />
       </div>
     </div>
