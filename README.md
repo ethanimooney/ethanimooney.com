@@ -1,7 +1,20 @@
-# Vue 3 + Vite
+# ethanimooney.com
 
-This template should help get you started developing with Vue 3 in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+Personal website and photography portfolio built with [Astro](https://astro.build) and [Tailwind CSS v4](https://tailwindcss.com), deployed on [Vercel](https://vercel.com).
 
-## Recommended IDE Setup
+## Requirements
 
-- [VS Code](https://code.visualstudio.com/) + [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur) + [TypeScript Vue Plugin (Volar)](https://marketplace.visualstudio.com/items?itemName=Vue.vscode-typescript-vue-plugin).
+- Node.js 26 LTS (see `.node-version`)
+
+## Commands
+
+| Command           | Action                           |
+| :---------------- | :------------------------------- |
+| `npm run dev`     | Start local dev server           |
+| `npm run build`   | Build static site to `./dist/`   |
+| `npm run preview` | Preview production build locally |
+| `npm run format`  | Format codebase with Prettier    |
+
+## Adding Photos
+
+Drop `.webp`, `.jpg`, or `.png` files into `src/assets/images/`. The photography gallery (`src/pages/images.astro`) auto-discovers and optimizes them at build time.
