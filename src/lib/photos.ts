@@ -2,6 +2,7 @@ import { list } from "@vercel/blob";
 import type { ImageMetadata } from "astro";
 
 export interface PhotoItem {
+  id: string;
   number: string;
   alt: string;
   thumbSrc: string;
@@ -9,6 +10,14 @@ export interface PhotoItem {
   fullSrc: string;
   source: "blob" | "local";
 }
+
+// Filenames to highlight in the homepage "recent frames" strip (in order).
+// You can also prefix any uploaded filename with "featured-" to promote it automatically.
+export const FEATURED_FILENAMES = [
+  "DSCF1394.jpg",
+  "DSCF3758.jpg",
+  "DSCF2847.jpg",
+];
 
 const IMAGE_EXTENSIONS = /\.(jpe?g|png|webp|avif)$/i;
 const THUMB_WIDTHS = [384, 640, 828, 1200] as const;
@@ -39,13 +48,57 @@ function formatAlt(pathname: string, index: number): string {
 function getLocalPhotos(): PhotoItem[] {
   return Object.entries(localModules)
     .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))
-    .map(([, mod], index) => ({
+    .map(([filePath, mod], index) => ({
+      id: filePath.split("/").pop() ?? String(index + 1),
       number: String(index + 1).padStart(2, "0"),
       alt: `Photograph ${String(index + 1).padStart(2, "0")} by Ethan Mooney`,
       thumbSrc: mod.default.src,
       fullSrc: mod.default.src,
       source: "local",
     }));
+}
+
+export function pickFeaturedPhotos(
+  photos: PhotoItem[],
+  count = 3,
+): Array<{ photo: PhotoItem; index: number }> {
+  const indexed = photos.map((photo, index) => ({ photo, index }));
+  const picked: Array<{ photo: PhotoItem; index: number }> = [];
+  const used = new Set<number>();
+
+  // 1. Any blob prefixed with "featured-" takes top priority
+  for (const entry of indexed) {
+    if (picked.length >= count) break;
+    if (/^featured[-_]/i.test(entry.photo.id)) {
+      picked.push(entry);
+      used.add(entry.index);
+    }
+  }
+
+  // 2. Explicit curated filenames in FEATURED_FILENAMES order
+  for (const name of FEATURED_FILENAMES) {
+    if (picked.length >= count) break;
+    const match = indexed.find(
+      (entry) =>
+        !used.has(entry.index) &&
+        entry.photo.id.toLowerCase() === name.toLowerCase(),
+    );
+    if (match) {
+      picked.push(match);
+      used.add(match.index);
+    }
+  }
+
+  // 3. Fill any remaining slots with latest photos
+  for (const entry of indexed) {
+    if (picked.length >= count) break;
+    if (!used.has(entry.index)) {
+      picked.push(entry);
+      used.add(entry.index);
+    }
+  }
+
+  return picked;
 }
 
 export async function getPhotos(): Promise<PhotoItem[]> {
@@ -86,6 +139,7 @@ export async function getPhotos(): Promise<PhotoItem[]> {
     const useVercelOptimizer = Boolean(process.env.VERCEL);
 
     return imageBlobs.map((blob, index) => ({
+      id: blob.pathname.split("/").pop() ?? String(index + 1),
       number: String(index + 1).padStart(2, "0"),
       alt: formatAlt(blob.pathname, index),
       thumbSrc: useVercelOptimizer
