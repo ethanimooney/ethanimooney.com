@@ -1,45 +1,7 @@
 ---
-import { Image } from "astro:assets";
-import type { ImageMetadata } from "astro";
-import Layout from "../layouts/Layout.astro";
+import PhotoSite from "../components/PhotoSite.astro";
 
-const imageModules = import.meta.glob<{ default: ImageMetadata }>(
-  "../assets/images/*.{webp,jpg,jpeg,png}",
-  { eager: true },
-);
-
-const images = Object.entries(imageModules)
-  .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))
-  .map(([, mod], index) => ({
-    src: mod.default,
-    alt: `Photography ${index + 1}`,
-  }));
+export const prerender = false;
 ---
 
-<Layout title="ethan mooney — photography">
-  <nav aria-label="Breadcrumb" class="mb-4 text-[20pt]/8 tracking-[.03em]">
-    <a href="/" class="text-mainText hover:text-orange font-bold">home</a>
-    <span class="text-orange font-bold" aria-hidden="true"> &gt; </span>
-    <span class="text-blue font-bold" aria-current="page">photography</span>
-  </nav>
-
-  <div class="grow">
-    <div class="flex flex-col gap-4">
-      {
-        images.map((image, index) => (
-          <div class="flex items-center justify-center">
-            <Image
-              src={image.src}
-              alt={image.alt}
-              widths={[640, 1024, 1600]}
-              sizes="(max-width: 640px) 320px, (max-width: 768px) 384px, 512px"
-              loading={index === 0 ? "eager" : "lazy"}
-              decoding="async"
-              class="h-auto max-w-full rounded-sm shadow-sm"
-            />
-          </div>
-        ))
-      }
-    </div>
-  </div>
-</Layout>
+<PhotoSite initialTab="photography" title="ethan mooney — photography" />

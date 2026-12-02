@@ -1,0 +1,649 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { getPhotos, pickFeaturedPhotos } from "../lib/photos";
+
+interface Props {
+  initialTab?: "photography" | "about";
+  title?: string;
+}
+
+const { initialTab = "about", title = "ethan mooney" } = Astro.props;
+
+const images = await getPhotos();
+const stripPreview = pickFeaturedPhotos(images, 3);
+
+const titlesText =
+  "bit wrangler, aperture alchemist, espresso engineer, pixel poet, apex addict, shutter shaman, puck pundit, wireframe wizard, pour-over purist, bokeh baron, chicane connoisseur, code conjurer, rink regular, frame fanatic, byte bender, rain wanderer,\u00A0";
+
+const socialLinks = [
+  {
+    label: "Instagram",
+    href: "https://www.instagram.com/ethanimooney",
+    path: "M176,24H80A56.06,56.06,0,0,0,24,80v96a56.06,56.06,0,0,0,56,56h96a56.06,56.06,0,0,0,56-56V80A56.06,56.06,0,0,0,176,24ZM128,176a48,48,0,1,1,48-48A48.05,48.05,0,0,1,128,176Zm60-96a12,12,0,1,1,12-12A12,12,0,0,1,188,80Zm-28,48a32,32,0,1,1-32-32A32,32,0,0,1,160,128Z",
+  },
+  {
+    label: "Threads",
+    href: "https://www.threads.net/@ethanimooney",
+    path: "M138.62,128a53.54,53.54,0,0,1,13.1,1.63c-.57,8.21-3.34,15-8.11,19.61A23.89,23.89,0,0,1,127,156c-11.87,0-15-7.58-15-12.07C112,133,125.8,128,138.62,128ZM224,128c0,65.12-35.89,104-96,104S32,193.12,32,128,67.89,24,128,24,224,62.88,224,128ZM72,128c0-43.07,18.32-64,56-64,26.34,0,43,10.08,50.81,30.83a8,8,0,0,0,15-5.66C180.9,55.14,150.9,48,128,48c-26.1,0-45.52,8.7-57.72,25.86C60.8,87.19,56,105.4,56,128s4.8,40.81,14.28,54.14C82.48,199.3,101.9,208,128,208c24.45,0,39.82-8.8,48.41-16.18,10.76-9.25,17.19-21.89,17.19-33.82,0-14.3-6.59-26.79-18.56-35.17a54.16,54.16,0,0,0-7.77-4.5c-2.09-14.65-10-25.75-22.34-31.07C130.43,81,112,83.93,101.21,94.19a8,8,0,0,0,11,11.62c5.43-5.14,16.79-8,26.4-3.85a20.05,20.05,0,0,1,10.77,10.92,68.89,68.89,0,0,0-10.76-.85C113.53,112,96,125.15,96,143.93c0,16.27,13,28.07,31,28.07a40,40,0,0,0,27.75-11.29c4.7-4.59,10.11-12.2,12.17-24A25.55,25.55,0,0,1,177.6,158c0,13.71-15.76,34-49.6,34C90.32,192,72,171.07,72,128Z",
+  },
+  {
+    label: "LinkedIn",
+    href: "https://www.linkedin.com/in/ethanimooney",
+    path: "M216,24H40A16,16,0,0,0,24,40V216a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V40A16,16,0,0,0,216,24ZM96,176a8,8,0,0,1-16,0V112a8,8,0,0,1,16,0ZM88,96a12,12,0,1,1,12-12A12,12,0,0,1,88,96Zm96,80a8,8,0,0,1-16,0V140a20,20,0,0,0-40,0v36a8,8,0,0,1-16,0V112a8,8,0,0,1,15.79-1.78A36,36,0,0,1,184,140Z",
+  },
+  {
+    label: "GitHub",
+    href: "https://www.github.com/ethanimooney",
+    path: "M216,104v8a56.06,56.06,0,0,1-48.44,55.47A39.8,39.8,0,0,1,176,192v40a8,8,0,0,1-8,8H104a8,8,0,0,1-8-8V216H72a40,40,0,0,1-40-40A24,24,0,0,0,8,152a8,8,0,0,1,0-16,40,40,0,0,1,40,40,24,24,0,0,0,24,24H96v-8a39.8,39.8,0,0,1,8.44-24.53A56.06,56.06,0,0,1,56,112v-8a58.14,58.14,0,0,1,7.69-28.32A59.78,59.78,0,0,1,69.07,28,8,8,0,0,1,76,24a59.75,59.75,0,0,1,48,24h24a59.75,59.75,0,0,1,48-24,8,8,0,0,1,6.93,4,59.74,59.74,0,0,1,5.37,47.68A58,58,0,0,1,216,104Z",
+  },
+];
+
+const isPhotoDefault = initialTab === "photography";
+---
+
+<Layout title={title}>
+  <div
+    class="mx-auto min-h-screen w-full max-w-[592px] px-[20px] pt-[32px] pb-[124px] sm:px-[36px] sm:pt-[36px]"
+  >
+    <!-- Topbar -->
+    <header
+      id="site-header"
+      class="mb-[32px] flex w-full items-center justify-between sm:mb-[36px]"
+    >
+      <a
+        href="/"
+        id="brand-home-link"
+        aria-label="Ethan Mooney home"
+        class="font-logo inline-flex items-baseline text-[30pt] leading-none font-bold tracking-wide text-[var(--text-primary)] transition-opacity duration-150 hover:opacity-75"
+      >
+        <span
+          class="inline-block translate-y-[0.34em] text-[52pt] leading-[0] font-bold text-[#ff7759]"
+          aria-hidden="true">*</span
+        ><span>eim</span>
+      </a>
+
+      <div class="flex items-center gap-[12px] sm:gap-[16px]">
+        <nav aria-label="Social links" class="flex items-center gap-[11px]">
+          {
+            socialLinks.map((link) => (
+              <a
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={link.label}
+                title={link.label}
+                class="block text-[var(--text-primary)] opacity-80 transition-all duration-150 hover:scale-110 hover:text-[#ff7759] hover:opacity-100"
+              >
+                <svg
+                  class="size-[20px]"
+                  viewBox="0 0 256 256"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path d={link.path} />
+                </svg>
+              </a>
+            ))
+          }
+        </nav>
+
+        <span
+          class="h-[16px] w-[1px] bg-[var(--border-subtle)]"
+          aria-hidden="true"></span>
+
+        <div
+          id="theme-switcher"
+          data-open="false"
+          role="radiogroup"
+          aria-label="Appearance"
+          class="theme-switcher inline-flex h-[28px] items-center rounded-full border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-[3px]"
+        >
+          <button
+            type="button"
+            role="radio"
+            aria-checked="false"
+            data-theme-choice="light"
+            aria-label="Light mode"
+            title="Light mode"
+            class="theme-btn flex h-[22px] shrink-0 cursor-pointer items-center justify-center rounded-full"
+          >
+            <svg
+              class="size-[13px]"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.1"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2"></path>
+              <path d="M12 20v2"></path>
+              <path d="m4.93 4.93 1.41 1.41"></path>
+              <path d="m17.66 17.66 1.41 1.41"></path>
+              <path d="M2 12h2"></path>
+              <path d="M20 12h2"></path>
+              <path d="m6.34 17.66-1.41 1.41"></path>
+              <path d="m19.07 4.93-1.41 1.41"></path>
+            </svg>
+          </button>
+          <button
+            type="button"
+            role="radio"
+            aria-checked="true"
+            data-theme-choice="system"
+            aria-label="Follow display appearance"
+            title="Follow display"
+            class="theme-btn flex h-[22px] shrink-0 cursor-pointer items-center justify-center rounded-full"
+          >
+            <svg
+              class="size-[13px]"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+              <path d="M8 21h8"></path>
+              <path d="M12 17v4"></path>
+            </svg>
+          </button>
+          <button
+            type="button"
+            role="radio"
+            aria-checked="false"
+            data-theme-choice="dark"
+            aria-label="Dark mode"
+            title="Dark mode"
+            class="theme-btn flex h-[22px] shrink-0 cursor-pointer items-center justify-center rounded-full"
+          >
+            <svg
+              class="size-[12.5px]"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.1"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- PHOTOGRAPHY VIEW (Contact sheet layout) -->
+    <main
+      id="panel-photography"
+      class:list={[isPhotoDefault ? "block" : "hidden"]}
+    >
+      <div class="mb-[20px]">
+        <h1
+          class="text-[20px] leading-[1.35] font-bold tracking-[-0.01em] text-[var(--text-primary)]"
+        >
+          my photography, for your enjoyment<span class="text-[#ff7759]">*</span
+          >
+        </h1>
+      </div>
+
+      <!-- Contact Sheet Photography Gallery -->
+      <section aria-label="Photography gallery">
+        <div
+          id="gallery-grid"
+          class="grid grid-flow-dense grid-cols-2 items-start gap-[14px]"
+        >
+          {
+            images.map((image, index) => (
+              <figure class="photo-card group">
+                <button
+                  type="button"
+                  data-lightbox-index={index}
+                  data-full-src={image.fullSrc}
+                  aria-label={`Open ${image.alt} full screen`}
+                  class="block w-full cursor-zoom-in overflow-hidden rounded-[12px] bg-[var(--surface-subtle)] text-left ring-1 ring-[var(--border-subtle)]"
+                >
+                  <img
+                    src={image.thumbSrc}
+                    srcset={image.thumbSrcSet}
+                    sizes="(max-width: 640px) 100vw, 520px"
+                    alt={image.alt}
+                    loading={index < 6 ? "eager" : "lazy"}
+                    decoding="async"
+                    class="h-auto w-full transition-transform duration-300 ease-out group-hover:scale-[1.02]"
+                  />
+                </button>
+                <figcaption class="mt-[6px] flex items-center justify-between px-[2px] text-[11px] font-semibold tracking-[0.03em] text-[var(--text-muted)] tabular-nums">
+                  <span>{image.number}</span>
+                  <span class="opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+                    ↗
+                  </span>
+                </figcaption>
+              </figure>
+            ))
+          }
+        </div>
+      </section>
+
+      <!-- Signature quiet sign-off -->
+      <footer
+        class="mt-[36px] flex flex-col items-start justify-between gap-[10px] border-t border-[var(--border-subtle)] pt-[20px] sm:flex-row sm:items-center"
+      >
+        <p class="text-[13px] font-medium text-[var(--text-muted)] italic">
+          *please appreciate each photo equally
+        </p>
+        <button
+          type="button"
+          id="jump-to-about"
+          class="cursor-pointer text-[13px] font-bold text-[var(--text-primary)] underline decoration-[#ff7759]/60 underline-offset-4 transition-colors hover:text-[#ff7759]"
+        >
+          more about ethan →
+        </button>
+      </footer>
+    </main>
+
+    <!-- ABOUT VIEW (Figma Exploration A bio + marquee + filmstrip peek) -->
+    <section
+      id="panel-about"
+      aria-label="About Ethan Mooney"
+      class:list={[isPhotoDefault ? "hidden" : "block"]}
+    >
+      <p
+        class="text-[20px] leading-normal font-semibold tracking-[0.01em] text-[var(--text-primary)]"
+      >
+        hello, i’m{" "}<span class="font-extrabold text-[#ff7759]">ethan</span>,
+        a
+      </p>
+
+      <!-- Scrolling marquee of titles aligned with content column -->
+      <div
+        class="my-[6px] w-full overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)] py-[4px]"
+        aria-label="Playful titles marquee"
+      >
+        <div
+          class="animate-marquee text-[20px] leading-normal font-semibold tracking-[0.01em] whitespace-nowrap text-[var(--text-primary)]"
+        >
+          <span>{titlesText}</span>
+          <span aria-hidden="true">{titlesText}</span>
+        </div>
+      </div>
+
+      <div
+        class="mt-[12px] space-y-[18px] text-[19px] leading-[1.45] font-semibold tracking-[0.01em] text-[var(--text-primary)]"
+      >
+        <p>(don’t worry i don’t know what half of those mean either.)</p>
+
+        <p>
+          in reality, i’m a{" "}<strong class="font-extrabold"
+            >software engineer</strong
+          >{" "}who spends their free time{" "}<strong class="font-extrabold"
+            >taking photos</strong
+          >,{" "}<strong class="font-extrabold">making coffee</strong>, watching{
+            " "
+          }
+          <strong class="font-extrabold">hockey</strong>{" "}and{" "}<strong
+            class="font-extrabold">F1</strong
+          >, or exploring my{" "}<strong class="font-extrabold">seattle</strong
+          >{" "}neighborhood.
+        </p>
+
+        <p>
+          currently @<strong class="font-extrabold text-[#438ff7]"
+            >googlemaps</strong
+          >, improving the navigation experience one pixel at a time- all to get
+          you where you need to go{" "}<strong
+            class="font-extrabold text-[#ff7759] italic"
+            >faster, safer, and more reliably</strong
+          >
+        </p>
+      </div>
+
+      <!-- Mini filmstrip anchor back to photography -->
+      <div class="mt-[24px] border-t border-[var(--border-subtle)] pt-[18px]">
+        <div class="mb-[12px] flex items-center justify-between">
+          <span
+            class="text-[12px] font-extrabold tracking-[0.06em] text-[#ff7759] lowercase"
+          >
+            recent frames
+          </span>
+          <button
+            type="button"
+            id="jump-to-photos"
+            class="cursor-pointer text-[13px] font-bold text-[var(--text-secondary)] transition-colors hover:text-[#ff7759]"
+          >
+            see all →
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-[12px]">
+          {
+            stripPreview.map(({ photo, index }, slot) => {
+              const isWide = slot === 2;
+              return (
+                <button
+                  type="button"
+                  data-lightbox-index={index}
+                  data-full-src={photo.fullSrc}
+                  aria-label={`View ${photo.alt}`}
+                  class:list={[
+                    "group cursor-zoom-in overflow-hidden rounded-[12px] bg-[var(--surface-subtle)] ring-1 ring-[var(--border-subtle)]",
+                    isWide ? "col-span-2 w-full" : "aspect-[4/5]",
+                  ]}
+                >
+                  <img
+                    src={photo.thumbSrc}
+                    srcset={photo.thumbSrcSet}
+                    sizes={
+                      isWide
+                        ? "(max-width: 640px) 100vw, 520px"
+                        : "(max-width: 640px) 50vw, 260px"
+                    }
+                    alt={photo.alt}
+                    loading="eager"
+                    decoding="async"
+                    class:list={[
+                      "transition-transform duration-300 group-hover:scale-[1.03]",
+                      isWide ? "h-auto w-full" : "size-full object-cover",
+                    ]}
+                  />
+                </button>
+              );
+            })
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- Floating Frosted Bottom Pill Switcher -->
+    <div class="pointer-events-none fixed inset-x-0 bottom-5 z-40">
+      <div class="mx-auto w-full max-w-[592px] px-[20px] sm:px-[36px]">
+        <div
+          role="tablist"
+          aria-label="Section switcher"
+          class="floating-pill pointer-events-auto ml-[10px] inline-flex h-[42px] items-center gap-[4px] rounded-l-[12px] rounded-r-[21px] p-[4px]"
+        >
+          <button
+            type="button"
+            role="tab"
+            id="tab-about"
+            aria-selected={!isPhotoDefault ? "true" : "false"}
+            class="pill-tab flex h-[34px] cursor-pointer items-center justify-center rounded-[8px] px-[14px] text-[13px] font-extrabold tracking-[0.01em]"
+          >
+            about
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="tab-photography"
+            aria-selected={isPhotoDefault ? "true" : "false"}
+            class="pill-tab flex h-[34px] cursor-pointer items-center justify-center rounded-l-[8px] rounded-r-[17px] px-[14px] text-[13px] font-extrabold tracking-[0.01em]"
+          >
+            photography
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Screen Lightbox Viewer -->
+  <dialog
+    id="photo-lightbox"
+    aria-label="Full-size photo viewer"
+    class="fixed inset-0 m-auto max-h-[94vh] max-w-[94vw] overflow-visible bg-transparent p-0 backdrop:bg-black/85 backdrop:backdrop-blur-md"
+  >
+    <div class="relative flex flex-col items-center">
+      <div
+        class="mb-3 flex w-full items-center justify-between text-[13px] font-bold text-white/90"
+      >
+        <span id="lightbox-counter" class="tabular-nums">01 / 08</span>
+        <button
+          type="button"
+          id="lightbox-close"
+          aria-label="Close photo viewer"
+          class="cursor-pointer rounded-full bg-white/15 px-3 py-1 text-[12px] font-bold text-white backdrop-blur-md transition hover:bg-white/25"
+        >
+          esc · close ✕
+        </button>
+      </div>
+
+      <img
+        id="lightbox-img"
+        src=""
+        alt=""
+        class="max-h-[80vh] max-w-[90vw] rounded-[12px] object-contain shadow-2xl"
+      />
+
+      <div class="mt-4 flex items-center gap-3">
+        <button
+          type="button"
+          id="lightbox-prev"
+          aria-label="Previous photo"
+          class="cursor-pointer rounded-full bg-white/15 px-4 py-1.5 text-[13px] font-bold text-white backdrop-blur-md transition hover:bg-white/25"
+        >
+          ← prev
+        </button>
+        <button
+          type="button"
+          id="lightbox-next"
+          aria-label="Next photo"
+          class="cursor-pointer rounded-full bg-white/15 px-4 py-1.5 text-[13px] font-bold text-white backdrop-blur-md transition hover:bg-white/25"
+        >
+          next →
+        </button>
+      </div>
+    </div>
+  </dialog>
+</Layout>
+
+<script>
+  const themeButtons = document.querySelectorAll<HTMLButtonElement>(
+    "[data-theme-choice]",
+  );
+  const brandLink = document.getElementById("brand-home-link");
+  const tabPhoto = document.getElementById("tab-photography");
+  const tabAbout = document.getElementById("tab-about");
+  const panelPhoto = document.getElementById("panel-photography");
+  const panelAbout = document.getElementById("panel-about");
+  const jumpToAbout = document.getElementById("jump-to-about");
+  const jumpToPhotos = document.getElementById("jump-to-photos");
+
+  // Appearance (light / follow display / dark) with auto-collapse
+  const themeSwitcher = document.getElementById("theme-switcher");
+  const colorSchemeMedia = window.matchMedia("(prefers-color-scheme: dark)");
+
+  function applyTheme(choice: "light" | "system" | "dark", persist = true) {
+    const resolved =
+      choice === "system"
+        ? colorSchemeMedia.matches
+          ? "dark"
+          : "light"
+        : choice;
+    document.documentElement.dataset.theme = choice;
+    document.documentElement.dataset.mode = resolved;
+    themeButtons.forEach((btn) => {
+      btn.setAttribute(
+        "aria-checked",
+        String(btn.dataset.themeChoice === choice),
+      );
+    });
+    if (persist) {
+      try {
+        localStorage.setItem("eim-mode", choice);
+      } catch {}
+    }
+  }
+
+  themeButtons.forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const choice = btn.dataset.themeChoice;
+      const isAlreadyActive = btn.getAttribute("aria-checked") === "true";
+
+      if (isAlreadyActive && themeSwitcher) {
+        themeSwitcher.dataset.open =
+          themeSwitcher.dataset.open === "true" ? "false" : "true";
+        if (themeSwitcher.dataset.open === "false") btn.blur();
+        return;
+      }
+
+      if (choice === "light" || choice === "system" || choice === "dark") {
+        applyTheme(choice);
+      }
+      if (themeSwitcher) {
+        themeSwitcher.dataset.open = "false";
+      }
+      btn.blur();
+    });
+  });
+
+  document.addEventListener("click", (e) => {
+    if (
+      themeSwitcher?.dataset.open === "true" &&
+      !themeSwitcher.contains(e.target as Node)
+    ) {
+      themeSwitcher.dataset.open = "false";
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && themeSwitcher?.dataset.open === "true") {
+      themeSwitcher.dataset.open = "false";
+    }
+  });
+
+  colorSchemeMedia.addEventListener("change", () => {
+    if (document.documentElement.dataset.theme === "system") {
+      applyTheme("system", false);
+    }
+  });
+
+  const initialTheme = document.documentElement.dataset.theme;
+  applyTheme(
+    initialTheme === "light" || initialTheme === "dark"
+      ? initialTheme
+      : "system",
+    false,
+  );
+
+  // Tab switching (photography <-> about)
+  function selectTab(tab: "photography" | "about", scroll = true) {
+    const isPhoto = tab === "photography";
+    tabPhoto?.setAttribute("aria-selected", String(isPhoto));
+    tabAbout?.setAttribute("aria-selected", String(!isPhoto));
+    panelPhoto?.classList.toggle("hidden", !isPhoto);
+    panelPhoto?.classList.toggle("block", isPhoto);
+    panelAbout?.classList.toggle("hidden", isPhoto);
+    panelAbout?.classList.toggle("block", !isPhoto);
+    if (scroll) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }
+
+  tabPhoto?.addEventListener("click", () => selectTab("photography"));
+  tabAbout?.addEventListener("click", () => selectTab("about"));
+  jumpToAbout?.addEventListener("click", () => selectTab("about"));
+  jumpToPhotos?.addEventListener("click", () => selectTab("photography"));
+  brandLink?.addEventListener("click", (e) => {
+    if (window.location.pathname === "/") {
+      e.preventDefault();
+      selectTab("about");
+    }
+  });
+
+  if (window.location.hash === "#about") {
+    selectTab("about", false);
+  } else if (window.location.hash === "#photography") {
+    selectTab("photography", false);
+  }
+
+  // Span landscape photos across both columns so every frame keeps its natural aspect ratio
+  const galleryCards = document.querySelectorAll<HTMLElement>(
+    "#gallery-grid .photo-card",
+  );
+
+  function syncCardOrientation(card: HTMLElement, img: HTMLImageElement) {
+    if (!img.naturalWidth || !img.naturalHeight) return;
+    const isLandscape = img.naturalWidth > img.naturalHeight * 1.05;
+    card.classList.toggle("col-span-2", isLandscape);
+  }
+
+  galleryCards.forEach((card) => {
+    const img = card.querySelector("img");
+    if (!img) return;
+    if (img.complete) {
+      syncCardOrientation(card, img);
+    } else {
+      img.addEventListener("load", () => syncCardOrientation(card, img), {
+        once: true,
+      });
+    }
+  });
+
+  // Full-screen Lightbox
+  const mainPhotoButtons = Array.from(
+    document.querySelectorAll<HTMLButtonElement>(
+      "#gallery-grid [data-lightbox-index]",
+    ),
+  );
+  const allLightboxTriggers = Array.from(
+    document.querySelectorAll<HTMLButtonElement>("[data-lightbox-index]"),
+  );
+  const dialog = document.getElementById(
+    "photo-lightbox",
+  ) as HTMLDialogElement | null;
+  const imgEl = document.getElementById(
+    "lightbox-img",
+  ) as HTMLImageElement | null;
+  const counterEl = document.getElementById("lightbox-counter");
+  const closeBtn = document.getElementById("lightbox-close");
+  const prevBtn = document.getElementById("lightbox-prev");
+  const nextBtn = document.getElementById("lightbox-next");
+
+  let activeIdx = 0;
+
+  const sources = mainPhotoButtons.map((btn) => {
+    const img = btn.querySelector("img");
+    return {
+      src: btn.dataset.fullSrc || img?.currentSrc || img?.src || "",
+      alt: img?.alt || "Photograph",
+    };
+  });
+
+  function openLightbox(index: number) {
+    if (!dialog || !imgEl || sources.length === 0) return;
+    activeIdx = (index + sources.length) % sources.length;
+    const item = sources[activeIdx];
+    imgEl.src = item.src;
+    imgEl.alt = item.alt;
+    if (counterEl) {
+      counterEl.textContent = `${String(activeIdx + 1).padStart(2, "0")} / ${String(sources.length).padStart(2, "0")}`;
+    }
+    if (!dialog.open) dialog.showModal();
+  }
+
+  allLightboxTriggers.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.dataset.lightboxIndex ?? 0);
+      openLightbox(idx);
+    });
+  });
+
+  closeBtn?.addEventListener("click", () => dialog?.close());
+  prevBtn?.addEventListener("click", () => openLightbox(activeIdx - 1));
+  nextBtn?.addEventListener("click", () => openLightbox(activeIdx + 1));
+
+  dialog?.addEventListener("click", (e) => {
+    if (e.target === dialog) dialog.close();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (!dialog?.open) return;
+    if (e.key === "ArrowLeft") openLightbox(activeIdx - 1);
+    if (e.key === "ArrowRight") openLightbox(activeIdx + 1);
+  });
+</script>
