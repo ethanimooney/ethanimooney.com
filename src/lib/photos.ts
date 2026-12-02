@@ -49,12 +49,10 @@ function getLocalPhotos(): PhotoItem[] {
 }
 
 export async function getPhotos(): Promise<PhotoItem[]> {
-  const token = process.env.BLOB_READ_WRITE_TOKEN;
-  const oidcToken = process.env.VERCEL_OIDC_TOKEN;
-  const storeId = process.env.BLOB_STORE_ID;
-
-  const hasBlobAuth = Boolean(token || (oidcToken && storeId));
-  if (!hasBlobAuth) {
+  const hasBlobConfig = Boolean(
+    process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID,
+  );
+  if (!hasBlobConfig) {
     return getLocalPhotos();
   }
 
@@ -66,7 +64,6 @@ export async function getPhotos(): Promise<PhotoItem[]> {
       const page = await list({
         cursor,
         limit: 100,
-        ...(token ? { token } : { oidcToken, storeId }),
       });
       allBlobs.push(...page.blobs);
       cursor = page.hasMore ? page.cursor : undefined;
