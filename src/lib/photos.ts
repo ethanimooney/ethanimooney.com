@@ -11,7 +11,7 @@ export interface PhotoItem {
 }
 
 const IMAGE_EXTENSIONS = /\.(jpe?g|png|webp|avif)$/i;
-const THUMB_WIDTHS = [384, 640, 828] as const;
+const THUMB_WIDTHS = [384, 640, 828, 1200] as const;
 
 const localModules = import.meta.glob<{ default: ImageMetadata }>(
   "../assets/images/*.{webp,jpg,jpeg,png}",

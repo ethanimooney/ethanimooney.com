@@ -194,25 +194,28 @@ const isPhotoDefault = initialTab === "photography";
 
       <!-- Contact Sheet Photography Gallery -->
       <section aria-label="Photography gallery">
-        <div id="gallery-grid" class="grid grid-cols-2 gap-[14px]">
+        <div
+          id="gallery-grid"
+          class="grid grid-flow-dense grid-cols-2 items-start gap-[14px]"
+        >
           {
             images.map((image, index) => (
-              <figure class="group">
+              <figure class="photo-card group">
                 <button
                   type="button"
                   data-lightbox-index={index}
                   data-full-src={image.fullSrc}
                   aria-label={`Open ${image.alt} full screen`}
-                  class="block aspect-[4/5] w-full cursor-zoom-in overflow-hidden rounded-[12px] bg-[var(--surface-subtle)] text-left ring-1 ring-[var(--border-subtle)]"
+                  class="block w-full cursor-zoom-in overflow-hidden rounded-[12px] bg-[var(--surface-subtle)] text-left ring-1 ring-[var(--border-subtle)]"
                 >
                   <img
                     src={image.thumbSrc}
                     srcset={image.thumbSrcSet}
-                    sizes="(max-width: 640px) 50vw, 260px"
+                    sizes="(max-width: 640px) 100vw, 520px"
                     alt={image.alt}
                     loading={index < 6 ? "eager" : "lazy"}
                     decoding="async"
-                    class="size-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                    class="h-auto w-full transition-transform duration-300 ease-out group-hover:scale-[1.02]"
                   />
                 </button>
                 <figcaption class="mt-[6px] flex items-center justify-between px-[2px] text-[11px] font-semibold tracking-[0.03em] text-[var(--text-muted)] tabular-nums">
@@ -324,7 +327,7 @@ const isPhotoDefault = initialTab === "photography";
                 data-lightbox-index={index}
                 data-full-src={image.fullSrc}
                 aria-label={`View ${image.alt}`}
-                class="group aspect-[4/5] cursor-zoom-in overflow-hidden rounded-[12px] bg-[var(--surface-subtle)] ring-1 ring-[var(--border-subtle)]"
+                class="group aspect-square cursor-zoom-in overflow-hidden rounded-[12px] bg-[var(--surface-subtle)] ring-1 ring-[var(--border-subtle)]"
               >
                 <img
                   src={image.thumbSrc}
@@ -543,6 +546,29 @@ const isPhotoDefault = initialTab === "photography";
   } else if (window.location.hash === "#photography") {
     selectTab("photography", false);
   }
+
+  // Span landscape photos across both columns so every frame keeps its natural aspect ratio
+  const galleryCards = document.querySelectorAll<HTMLElement>(
+    "#gallery-grid .photo-card",
+  );
+
+  function syncCardOrientation(card: HTMLElement, img: HTMLImageElement) {
+    if (!img.naturalWidth || !img.naturalHeight) return;
+    const isLandscape = img.naturalWidth > img.naturalHeight * 1.05;
+    card.classList.toggle("col-span-2", isLandscape);
+  }
+
+  galleryCards.forEach((card) => {
+    const img = card.querySelector("img");
+    if (!img) return;
+    if (img.complete) {
+      syncCardOrientation(card, img);
+    } else {
+      img.addEventListener("load", () => syncCardOrientation(card, img), {
+        once: true,
+      });
+    }
+  });
 
   // Full-screen Lightbox
   const mainPhotoButtons = Array.from(
