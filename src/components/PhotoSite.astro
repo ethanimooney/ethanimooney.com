@@ -319,27 +319,40 @@ const isPhotoDefault = initialTab === "photography";
           </button>
         </div>
 
-        <div class="grid grid-cols-3 gap-[12px]">
+        <div class="grid grid-cols-2 gap-[12px]">
           {
-            stripPreview.map(({ photo, index }) => (
-              <button
-                type="button"
-                data-lightbox-index={index}
-                data-full-src={photo.fullSrc}
-                aria-label={`View ${photo.alt}`}
-                class="group aspect-square cursor-zoom-in overflow-hidden rounded-[12px] bg-[var(--surface-subtle)] ring-1 ring-[var(--border-subtle)]"
-              >
-                <img
-                  src={photo.thumbSrc}
-                  srcset={photo.thumbSrcSet}
-                  sizes="160px"
-                  alt={photo.alt}
-                  loading="eager"
-                  decoding="async"
-                  class="size-full object-cover transition-transform duration-300 group-hover:scale-105"
-                />
-              </button>
-            ))
+            stripPreview.map(({ photo, index }, slot) => {
+              const isWide = slot === 2;
+              return (
+                <button
+                  type="button"
+                  data-lightbox-index={index}
+                  data-full-src={photo.fullSrc}
+                  aria-label={`View ${photo.alt}`}
+                  class:list={[
+                    "group cursor-zoom-in overflow-hidden rounded-[12px] bg-[var(--surface-subtle)] ring-1 ring-[var(--border-subtle)]",
+                    isWide ? "col-span-2 w-full" : "aspect-[4/5]",
+                  ]}
+                >
+                  <img
+                    src={photo.thumbSrc}
+                    srcset={photo.thumbSrcSet}
+                    sizes={
+                      isWide
+                        ? "(max-width: 640px) 100vw, 520px"
+                        : "(max-width: 640px) 50vw, 260px"
+                    }
+                    alt={photo.alt}
+                    loading="eager"
+                    decoding="async"
+                    class:list={[
+                      "transition-transform duration-300 group-hover:scale-[1.03]",
+                      isWide ? "h-auto w-full" : "size-full object-cover",
+                    ]}
+                  />
+                </button>
+              );
+            })
           }
         </div>
       </div>
