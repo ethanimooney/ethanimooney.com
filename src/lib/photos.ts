@@ -16,7 +16,7 @@ export interface PhotoItem {
 export const FEATURED_FILENAMES = [
   "DSCF1394.jpg",
   "DSCF3758.jpg",
-  "000099560003-2.jpg",
+  "DSCF2641.jpg",
 ];
 
 const IMAGE_EXTENSIONS = /\.(jpe?g|png|webp|avif)$/i;
