@@ -18,10 +18,13 @@ export default defineConfig({
       formats: ["image/avif", "image/webp"],
     },
     isr: {
-      expiration: 60,
+      expiration: 3600,
     },
   }),
   vite: {
     plugins: [tailwindcss()],
+    build: {
+      assetsInlineLimit: 0,
+    },
   },
 });

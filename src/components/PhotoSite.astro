@@ -201,7 +201,15 @@ const isPhotoDefault = initialTab === "photography";
         >
           {
             images.map((image, index) => (
-              <figure class="photo-card group">
+              <figure
+                class:list={[
+                  "photo-card group",
+                  image.isLandscape && "col-span-2",
+                ]}
+                data-has-dimensions={
+                  image.isLandscape !== undefined ? "true" : undefined
+                }
+              >
                 <button
                   type="button"
                   data-lightbox-index={index}
@@ -216,8 +224,13 @@ const isPhotoDefault = initialTab === "photography";
                     src={image.thumbSrc}
                     srcset={image.thumbSrcSet}
                     sizes="(max-width: 640px) 100vw, 520px"
+                    width={image.width}
+                    height={image.height}
                     alt={image.alt}
-                    loading={index < 6 ? "eager" : "lazy"}
+                    loading={isPhotoDefault && index < 6 ? "eager" : "lazy"}
+                    fetchpriority={
+                      isPhotoDefault && index < 2 ? "high" : undefined
+                    }
                     decoding="async"
                     class="h-auto w-full transition-transform duration-300 ease-out group-hover:scale-[1.02]"
                   />
@@ -348,8 +361,13 @@ const isPhotoDefault = initialTab === "photography";
                         ? "(max-width: 640px) 100vw, 520px"
                         : "(max-width: 640px) 50vw, 260px"
                     }
+                    width={photo.width}
+                    height={photo.height}
                     alt={photo.alt}
-                    loading="eager"
+                    loading={!isPhotoDefault ? "eager" : "lazy"}
+                    fetchpriority={
+                      !isPhotoDefault && slot === 0 ? "high" : undefined
+                    }
                     decoding="async"
                     class:list={[
                       "transition-transform duration-300 group-hover:scale-[1.03]",
@@ -635,6 +653,7 @@ const isPhotoDefault = initialTab === "photography";
   }
 
   galleryCards.forEach((card) => {
+    if (card.dataset.hasDimensions === "true") return;
     const img = card.querySelector("img");
     if (!img) return;
     if (img.complete) {

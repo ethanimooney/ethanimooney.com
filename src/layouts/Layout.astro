@@ -1,5 +1,5 @@
 ---
-import "@fontsource-variable/inter/opsz.css";
+import "@fontsource/inter/latin-700.css";
 import "@fontsource-variable/manrope";
 import Analytics from "@vercel/analytics/astro";
 import SpeedInsights from "@vercel/speed-insights/astro";
@@ -43,24 +43,7 @@ const { title = "ethan mooney — photography" } = Astro.props;
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/favicon.png" />
     <title>{title}</title>
-    <script is:inline>
-      (() => {
-        try {
-          const saved = localStorage.getItem("eim-mode");
-          const theme =
-            saved === "dark" || saved === "light" || saved === "system"
-              ? saved
-              : "system";
-          const prefersDark = window.matchMedia(
-            "(prefers-color-scheme: dark)",
-          ).matches;
-          const mode =
-            theme === "system" ? (prefersDark ? "dark" : "light") : theme;
-          document.documentElement.dataset.theme = theme;
-          document.documentElement.dataset.mode = mode;
-        } catch {}
-      })();
-    </script>
+    <script is:inline src="/theme-init.js"></script>
   </head>
   <body class="min-h-screen">
     <slot />
