@@ -1,4 +1,5 @@
 import { list } from "@vercel/blob";
+import { metric } from "@vercel/functions";
 import type { ImageMetadata } from "astro";
 
 export interface PhotoItem {
@@ -106,8 +107,11 @@ export async function getPhotos(): Promise<PhotoItem[]> {
     process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID,
   );
   if (!hasBlobConfig) {
+    metric("photos.load", 1, { outcome: "local" });
     return getLocalPhotos();
   }
+
+  const startedAt = performance.now();
 
   try {
     const allBlobs = [];
@@ -133,8 +137,21 @@ export async function getPhotos(): Promise<PhotoItem[]> {
       });
 
     if (imageBlobs.length === 0) {
+      metric("photos.load", 1, { outcome: "empty_fallback" });
+      metric(
+        "photos.load.duration_ms",
+        Math.round(performance.now() - startedAt),
+        { outcome: "empty_fallback" },
+      );
       return getLocalPhotos();
     }
+
+    metric("photos.load", 1, { outcome: "blob" });
+    metric(
+      "photos.load.duration_ms",
+      Math.round(performance.now() - startedAt),
+      { outcome: "blob" },
+    );
 
     const useVercelOptimizer = Boolean(process.env.VERCEL);
 
@@ -156,6 +173,12 @@ export async function getPhotos(): Promise<PhotoItem[]> {
       source: "blob",
     }));
   } catch (error) {
+    metric("photos.load", 1, { outcome: "error" });
+    metric(
+      "photos.load.duration_ms",
+      Math.round(performance.now() - startedAt),
+      { outcome: "error" },
+    );
     console.error(
       "[photos] Failed to load from Vercel Blob, falling back to local assets:",
       error,
