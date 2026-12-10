@@ -2,10 +2,10 @@
 
 @theme {
   --font-sans:
-    "Manrope Variable", "Manrope", "Inter Variable", "Inter", ui-sans-serif,
-    system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
-    "Segoe UI Symbol", "Noto Color Emoji";
-  --font-logo: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
+    "Manrope Variable", "Manrope", "Inter", ui-sans-serif, system-ui,
+    sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
+    "Noto Color Emoji";
+  --font-logo: "Inter", ui-sans-serif, system-ui, sans-serif;
   --color-ink: #0b0c0b;
   --color-coral: #ff7759;
   --color-blue: #438ff7;

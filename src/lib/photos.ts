@@ -9,8 +9,19 @@ export interface PhotoItem {
   thumbSrc: string;
   thumbSrcSet?: string;
   fullSrc: string;
+  width?: number;
+  height?: number;
+  isLandscape?: boolean;
   source: "blob" | "local";
 }
+
+interface PhotoDimensionEntry {
+  width: number;
+  height: number;
+}
+
+const MANIFEST_PATHNAME = "images/_manifest.json";
+const LANDSCAPE_RATIO = 1.05;
 
 // Filenames to highlight in the homepage "recent frames" strip (in order).
 // You can also prefix any uploaded filename with "featured-" to promote it automatically.
@@ -49,14 +60,33 @@ function formatAlt(pathname: string, index: number): string {
 function getLocalPhotos(): PhotoItem[] {
   return Object.entries(localModules)
     .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))
-    .map(([filePath, mod], index) => ({
-      id: filePath.split("/").pop() ?? String(index + 1),
-      number: String(index + 1).padStart(2, "0"),
-      alt: `Photograph ${String(index + 1).padStart(2, "0")} by Ethan Mooney`,
-      thumbSrc: mod.default.src,
-      fullSrc: mod.default.src,
-      source: "local",
-    }));
+    .map(([filePath, mod], index) => {
+      const { width, height } = mod.default;
+      return {
+        id: filePath.split("/").pop() ?? String(index + 1),
+        number: String(index + 1).padStart(2, "0"),
+        alt: `Photograph ${String(index + 1).padStart(2, "0")} by Ethan Mooney`,
+        thumbSrc: mod.default.src,
+        fullSrc: mod.default.src,
+        width,
+        height,
+        isLandscape: width > height * LANDSCAPE_RATIO,
+        source: "local",
+      };
+    });
+}
+
+async function fetchManifest(
+  url: string,
+): Promise<Record<string, PhotoDimensionEntry>> {
+  try {
+    const res = await fetch(url);
+    if (!res.ok) return {};
+    const data = (await res.json()) as Record<string, PhotoDimensionEntry>;
+    return data && typeof data === "object" ? data : {};
+  } catch {
+    return {};
+  }
 }
 
 export function pickFeaturedPhotos(
@@ -153,25 +183,46 @@ export async function getPhotos(): Promise<PhotoItem[]> {
       { outcome: "blob" },
     );
 
+    const manifestBlob = allBlobs.find(
+      (blob) => blob.pathname === MANIFEST_PATHNAME && blob.size > 0,
+    );
+    const manifest = manifestBlob ? await fetchManifest(manifestBlob.url) : {};
+
     const useVercelOptimizer = Boolean(process.env.VERCEL);
 
-    return imageBlobs.map((blob, index) => ({
-      id: blob.pathname.split("/").pop() ?? String(index + 1),
-      number: String(index + 1).padStart(2, "0"),
-      alt: formatAlt(blob.pathname, index),
-      thumbSrc: useVercelOptimizer
-        ? vercelImageUrl(blob.url, 640, 80)
-        : blob.url,
-      thumbSrcSet: useVercelOptimizer
-        ? THUMB_WIDTHS.map(
-            (w) => `${vercelImageUrl(blob.url, w, 80)} ${w}w`,
-          ).join(", ")
-        : undefined,
-      fullSrc: useVercelOptimizer
-        ? vercelImageUrl(blob.url, 1920, 85)
-        : blob.url,
-      source: "blob",
-    }));
+    return imageBlobs.map((blob, index) => {
+      const id = blob.pathname.split("/").pop() ?? String(index + 1);
+      const dims = manifest[id] ?? manifest[blob.pathname];
+      const hasValidDims =
+        dims &&
+        Number.isFinite(dims.width) &&
+        Number.isFinite(dims.height) &&
+        dims.width > 0 &&
+        dims.height > 0;
+
+      return {
+        id,
+        number: String(index + 1).padStart(2, "0"),
+        alt: formatAlt(blob.pathname, index),
+        thumbSrc: useVercelOptimizer
+          ? vercelImageUrl(blob.url, 640, 80)
+          : blob.url,
+        thumbSrcSet: useVercelOptimizer
+          ? THUMB_WIDTHS.map(
+              (w) => `${vercelImageUrl(blob.url, w, 80)} ${w}w`,
+            ).join(", ")
+          : undefined,
+        fullSrc: useVercelOptimizer
+          ? vercelImageUrl(blob.url, 1920, 85)
+          : blob.url,
+        width: hasValidDims ? dims.width : undefined,
+        height: hasValidDims ? dims.height : undefined,
+        isLandscape: hasValidDims
+          ? dims.width > dims.height * LANDSCAPE_RATIO
+          : undefined,
+        source: "blob",
+      };
+    });
   } catch (error) {
     metric("photos.load", 1, { outcome: "error" });
     metric(

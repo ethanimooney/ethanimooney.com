@@ -6,6 +6,100 @@ import { del, list, put } from "@vercel/blob";
 
 const IMAGE_EXTENSIONS = /\.(jpe?g|png|webp|avif)$/i;
 const PREFIX = "images/";
+const MANIFEST_PATHNAME = `${PREFIX}_manifest.json`;
+
+function getExifOrientation(buf, start, end) {
+  if (start + 14 > end) return 1;
+  if (buf.toString("ascii", start, start + 6) !== "Exif\0\0") return 1;
+  const tiff = start + 6;
+  const le = buf.toString("ascii", tiff, tiff + 2) === "II";
+  const read16 = (o) => (le ? buf.readUInt16LE(o) : buf.readUInt16BE(o));
+  const read32 = (o) => (le ? buf.readUInt32LE(o) : buf.readUInt32BE(o));
+  const ifd0 = tiff + read32(tiff + 4);
+  if (ifd0 + 2 > end) return 1;
+  const entries = read16(ifd0);
+  for (let i = 0; i < entries; i++) {
+    const entry = ifd0 + 2 + i * 12;
+    if (entry + 12 > end) break;
+    if (read16(entry) === 0x0112) {
+      return read16(entry + 8);
+    }
+  }
+  return 1;
+}
+
+function readImageDimensions(buf) {
+  // PNG
+  if (
+    buf.length >= 24 &&
+    buf[0] === 0x89 &&
+    buf[1] === 0x50 &&
+    buf[2] === 0x4e &&
+    buf[3] === 0x47
+  ) {
+    return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
+  }
+
+  // WebP
+  if (
+    buf.length >= 30 &&
+    buf.toString("ascii", 0, 4) === "RIFF" &&
+    buf.toString("ascii", 8, 12) === "WEBP"
+  ) {
+    const chunk = buf.toString("ascii", 12, 16);
+    if (chunk === "VP8X") {
+      return {
+        width: 1 + buf.readUIntLE(24, 3),
+        height: 1 + buf.readUIntLE(27, 3),
+      };
+    }
+    if (chunk === "VP8 ") {
+      return {
+        width: buf.readUInt16LE(26) & 0x3fff,
+        height: buf.readUInt16LE(28) & 0x3fff,
+      };
+    }
+    if (chunk === "VP8L") {
+      const bits = buf.readUInt32LE(21);
+      return {
+        width: (bits & 0x3fff) + 1,
+        height: ((bits >> 14) & 0x3fff) + 1,
+      };
+    }
+  }
+
+  // JPEG
+  if (buf.length >= 4 && buf[0] === 0xff && buf[1] === 0xd8) {
+    let offset = 2;
+    let orientation = 1;
+    while (offset + 4 <= buf.length) {
+      if (buf[offset] !== 0xff) break;
+      const marker = buf[offset + 1];
+      if (marker === 0xd9 || marker === 0xda) break;
+      const len = buf.readUInt16BE(offset + 2);
+      if (len < 2 || offset + 2 + len > buf.length) break;
+      if (marker === 0xe1) {
+        orientation = getExifOrientation(buf, offset + 4, offset + 2 + len);
+      }
+      const isSof =
+        marker >= 0xc0 &&
+        marker <= 0xcf &&
+        marker !== 0xc4 &&
+        marker !== 0xc8 &&
+        marker !== 0xcc;
+      if (isSof && offset + 9 <= buf.length) {
+        const height = buf.readUInt16BE(offset + 5);
+        const width = buf.readUInt16BE(offset + 7);
+        return orientation >= 5 && orientation <= 8
+          ? { width: height, height: width }
+          : { width, height };
+      }
+      offset += 2 + len;
+    }
+  }
+
+  return null;
+}
 
 async function loadEnvFile(filePath) {
   try {
@@ -155,6 +249,33 @@ async function main() {
     console.log(`  - ${item.pathname}`);
     if (!dryRun) {
       await del(item.url, authOpts);
+    }
+  }
+
+  const manifest = {};
+  for (const [, local] of localFiles) {
+    try {
+      const dims = readImageDimensions(await readFile(local.fullPath));
+      if (dims) {
+        manifest[local.name] = dims;
+      }
+    } catch {
+      // Skip dimension extraction if unreadable
+    }
+  }
+
+  if (Object.keys(manifest).length > 0) {
+    console.log(
+      `  ~ ${MANIFEST_PATHNAME} (${Object.keys(manifest).length} photos)`,
+    );
+    if (!dryRun) {
+      await put(MANIFEST_PATHNAME, JSON.stringify(manifest), {
+        access: "public",
+        addRandomSuffix: false,
+        allowOverwrite: true,
+        contentType: "application/json",
+        ...authOpts,
+      });
     }
   }
 
