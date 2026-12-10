@@ -70,6 +70,7 @@ const isPhotoDefault = initialTab === "photography";
                 href={link.href}
                 target="_blank"
                 rel="noopener noreferrer"
+                data-social-link={link.label.toLowerCase()}
                 aria-label={link.label}
                 title={link.label}
                 class="block text-[var(--text-primary)] opacity-80 transition-all duration-150 hover:scale-110 hover:text-[#ff7759] hover:opacity-100"
@@ -204,6 +205,9 @@ const isPhotoDefault = initialTab === "photography";
                 <button
                   type="button"
                   data-lightbox-index={index}
+                  data-photo-id={image.id}
+                  data-photo-number={image.number}
+                  data-lightbox-source="gallery"
                   data-full-src={image.fullSrc}
                   aria-label={`Open ${image.alt} full screen`}
                   class="block w-full cursor-zoom-in overflow-hidden rounded-[12px] bg-[var(--surface-subtle)] text-left ring-1 ring-[var(--border-subtle)]"
@@ -328,6 +332,7 @@ const isPhotoDefault = initialTab === "photography";
                 <button
                   type="button"
                   data-lightbox-index={index}
+                  data-lightbox-source="recent_frames"
                   data-full-src={photo.fullSrc}
                   aria-label={`View ${photo.alt}`}
                   class:list={[
@@ -441,9 +446,28 @@ const isPhotoDefault = initialTab === "photography";
 </Layout>
 
 <script>
+  import { track } from "@vercel/analytics";
+
+  function trackEvent(
+    name: string,
+    properties?: Record<string, string | number | boolean | null>,
+  ) {
+    if (window.va) {
+      track(name, properties);
+      return;
+    }
+    if (typeof customElements !== "undefined") {
+      customElements.whenDefined("vercel-analytics").then(() => {
+        track(name, properties);
+      });
+    }
+  }
+
   const themeButtons = document.querySelectorAll<HTMLButtonElement>(
     "[data-theme-choice]",
   );
+  const socialLinkElements =
+    document.querySelectorAll<HTMLAnchorElement>("[data-social-link]");
   const brandLink = document.getElementById("brand-home-link");
   const tabPhoto = document.getElementById("tab-photography");
   const tabAbout = document.getElementById("tab-about");
@@ -531,7 +555,23 @@ const isPhotoDefault = initialTab === "photography";
   );
 
   // Tab switching (photography <-> about)
-  function selectTab(tab: "photography" | "about", scroll = true) {
+  type TabName = "photography" | "about";
+  type PhotographyViewSource = "direct" | "hash" | "tab" | "recent_frames";
+  type PhotoViewSource =
+    "gallery" | "recent_frames" | "lightbox_next" | "lightbox_prev";
+
+  let activeTab: TabName =
+    panelPhoto && !panelPhoto.classList.contains("hidden")
+      ? "photography"
+      : "about";
+
+  function selectTab(
+    tab: TabName,
+    scroll = true,
+    photoSource?: PhotographyViewSource,
+  ) {
+    const didChange = activeTab !== tab;
+    activeTab = tab;
     const isPhoto = tab === "photography";
     tabPhoto?.setAttribute("aria-selected", String(isPhoto));
     tabAbout?.setAttribute("aria-selected", String(!isPhoto));
@@ -539,15 +579,22 @@ const isPhotoDefault = initialTab === "photography";
     panelPhoto?.classList.toggle("block", isPhoto);
     panelAbout?.classList.toggle("hidden", isPhoto);
     panelAbout?.classList.toggle("block", !isPhoto);
+    if (isPhoto && didChange && photoSource) {
+      trackEvent("photography_viewed", { source: photoSource });
+    }
     if (scroll) {
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
   }
 
-  tabPhoto?.addEventListener("click", () => selectTab("photography"));
+  tabPhoto?.addEventListener("click", () =>
+    selectTab("photography", true, "tab"),
+  );
   tabAbout?.addEventListener("click", () => selectTab("about"));
   jumpToAbout?.addEventListener("click", () => selectTab("about"));
-  jumpToPhotos?.addEventListener("click", () => selectTab("photography"));
+  jumpToPhotos?.addEventListener("click", () =>
+    selectTab("photography", true, "recent_frames"),
+  );
   brandLink?.addEventListener("click", (e) => {
     if (window.location.pathname === "/") {
       e.preventDefault();
@@ -558,8 +605,23 @@ const isPhotoDefault = initialTab === "photography";
   if (window.location.hash === "#about") {
     selectTab("about", false);
   } else if (window.location.hash === "#photography") {
-    selectTab("photography", false);
+    if (activeTab === "photography") {
+      trackEvent("photography_viewed", { source: "hash" });
+    } else {
+      selectTab("photography", false, "hash");
+    }
+  } else if (activeTab === "photography") {
+    trackEvent("photography_viewed", { source: "direct" });
   }
+
+  socialLinkElements.forEach((link) => {
+    link.addEventListener("click", () => {
+      trackEvent("social_link_click", {
+        platform: link.dataset.socialLink ?? "unknown",
+        tab: activeTab,
+      });
+    });
+  });
 
   // Span landscape photos across both columns so every frame keeps its natural aspect ratio
   const galleryCards = document.querySelectorAll<HTMLElement>(
@@ -609,12 +671,14 @@ const isPhotoDefault = initialTab === "photography";
   const sources = mainPhotoButtons.map((btn) => {
     const img = btn.querySelector("img");
     return {
+      id: btn.dataset.photoId || img?.alt || "unknown",
+      number: btn.dataset.photoNumber || "",
       src: btn.dataset.fullSrc || img?.currentSrc || img?.src || "",
       alt: img?.alt || "Photograph",
     };
   });
 
-  function openLightbox(index: number) {
+  function openLightbox(index: number, source: PhotoViewSource) {
     if (!dialog || !imgEl || sources.length === 0) return;
     activeIdx = (index + sources.length) % sources.length;
     const item = sources[activeIdx];
@@ -624,18 +688,31 @@ const isPhotoDefault = initialTab === "photography";
       counterEl.textContent = `${String(activeIdx + 1).padStart(2, "0")} / ${String(sources.length).padStart(2, "0")}`;
     }
     if (!dialog.open) dialog.showModal();
+    trackEvent("photo_viewed", {
+      photoId: item.id,
+      photoNumber: item.number,
+      source,
+    });
   }
 
   allLightboxTriggers.forEach((btn) => {
     btn.addEventListener("click", () => {
       const idx = Number(btn.dataset.lightboxIndex ?? 0);
-      openLightbox(idx);
+      const source: PhotoViewSource =
+        btn.dataset.lightboxSource === "recent_frames"
+          ? "recent_frames"
+          : "gallery";
+      openLightbox(idx, source);
     });
   });
 
   closeBtn?.addEventListener("click", () => dialog?.close());
-  prevBtn?.addEventListener("click", () => openLightbox(activeIdx - 1));
-  nextBtn?.addEventListener("click", () => openLightbox(activeIdx + 1));
+  prevBtn?.addEventListener("click", () =>
+    openLightbox(activeIdx - 1, "lightbox_prev"),
+  );
+  nextBtn?.addEventListener("click", () =>
+    openLightbox(activeIdx + 1, "lightbox_next"),
+  );
 
   dialog?.addEventListener("click", (e) => {
     if (e.target === dialog) dialog.close();
@@ -643,7 +720,7 @@ const isPhotoDefault = initialTab === "photography";
 
   document.addEventListener("keydown", (e) => {
     if (!dialog?.open) return;
-    if (e.key === "ArrowLeft") openLightbox(activeIdx - 1);
-    if (e.key === "ArrowRight") openLightbox(activeIdx + 1);
+    if (e.key === "ArrowLeft") openLightbox(activeIdx - 1, "lightbox_prev");
+    if (e.key === "ArrowRight") openLightbox(activeIdx + 1, "lightbox_next");
   });
 </script>
