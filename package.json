@@ -14,21 +14,21 @@
     "sync-photos": "node scripts/sync-photos.mjs"
   },
   "dependencies": {
-    "@astrojs/vercel": "^12.0.0",
-    "@fontsource-variable/manrope": "^5.3.0",
-    "@fontsource/inter": "^5.3.1",
+    "@astrojs/vercel": "^12.0.2",
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource/inter": "^5.3.2",
     "@tailwindcss/vite": "^4.1.0",
     "@vercel/analytics": "^2.0.1",
     "@vercel/blob": "^2.9.0",
     "@vercel/functions": "^3.12.2",
     "@vercel/speed-insights": "^2.1.1",
-    "astro": "^7.4.13",
+    "astro": "^7.5.2",
     "tailwindcss": "^4.1.0"
   },
   "devDependencies": {
-    "prettier": "^3.10.1",
+    "prettier": "^3.10.3",
     "prettier-plugin-astro": "^0.14.1",
-    "prettier-plugin-tailwindcss": "^0.6.14"
+    "prettier-plugin-tailwindcss": "^0.8.1"
   },
   "overrides": {
     "css-what": "^8.1.0",
